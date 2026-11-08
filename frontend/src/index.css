@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Estilos globais do site da Seeds Tecnologia
+   ========================================================================== */
+
+/* Importação das camadas do Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------------------------------
+   Scrollbar personalizada (navegadores baseados em Webkit/Chromium)
+   -------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #16232B;
+}
+::-webkit-scrollbar-thumb {
+  background: #075056;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF5B04;
+}
+
+/* --------------------------------------------------------------------------
+   Scroll suave em toda a página
+   -------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
+/* --------------------------------------------------------------------------
+   Foco visível para acessibilidade (navegação por teclado)
+   -------------------------------------------------------------------------- */
+*:focus-visible {
+  outline: 2px solid #FF5B04;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Animações para scroll reveal (revelar elementos ao rolar a página)
+   -------------------------------------------------------------------------- */
+
+/* Estado oculto: elemento deslocado para baixo e invisível */
+.scroll-hidden {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+/* Estado visível: elemento na posição original e totalmente visível */
+.scroll-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   Classe para atraso escalonado em elementos filhos (efeito stagger)
+   Cada filho recebe um delay baseado na variável CSS --stagger-index
+   -------------------------------------------------------------------------- */
+.stagger-children > * {
+  transition-delay: calc(var(--stagger-index, 0) * 100ms);
+}
