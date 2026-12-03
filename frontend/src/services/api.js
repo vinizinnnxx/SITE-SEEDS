@@ -12,50 +12,48 @@
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 /** Verifica se a API está configurada */
-const apiConfigurada = () => Boolean(API_URL);
+export const apiConfigurada = () => Boolean(API_URL);
 
 // ============================================
 // DADOS SIMULADOS (para desenvolvimento sem backend)
 // ============================================
 
 /**
- * Eventos de exemplo para desenvolvimento.
- * Nota: Substituir pelos eventos reais quando o backend estiver pronto.
+ * Eventos provisórios (enquanto o backend / a plataforma Rooted não está no ar).
+ *
+ * ATENÇÃO: só entram aqui informações que a Seeds confirmou.
+ *  - "data" e "local" podem ser null: o site mostra "Data a confirmar".
+ *  - "exemplo: true" mostra a etiqueta EXEMPLO no site (para ninguém achar que
+ *    o evento é real). Apague o item de exemplo quando houver evento de verdade.
+ * TODO: preencher data e local do OxyCamp e do CEON 2026 com os dados reais.
  */
 const eventosSimulados = {
   proximos: [
     {
       id: 1,
-      nome: 'Workshop de React',
-      data: '2026-12-15',
-      descricao: 'Aprenda os fundamentos de React com projetos práticos.',
-      local: 'Oxygeni Hub — Universidade Ceuma',
+      nome: 'Evento de exemplo',
+      data: null,
+      descricao: 'Aqui aparecerão os próximos encontros, workshops e hackathons da Seeds.',
+      local: null,
       tipo: 'proximos',
-    },
-    {
-      id: 2,
-      nome: 'Hackathon Seeds 2027',
-      data: '2027-03-20',
-      descricao: 'Maratona de programação com premiação para as melhores soluções.',
-      local: 'Universidade Ceuma — Campus Renascença',
-      tipo: 'proximos',
+      exemplo: true,
     },
   ],
   passados: [
     {
       id: 3,
-      nome: 'OxyCamp 2026',
-      data: '2026-09-10',
-      descricao: 'Imersão tecnológica e inovação com palestras e oficinas.',
-      local: 'Oxygeni Hub — Universidade Ceuma',
+      nome: 'OxyCamp',
+      data: null,
+      descricao: 'Evento de imersão tecnológica e inovação promovido pelo Oxygeni Hub.',
+      local: null,
       tipo: 'passados',
     },
     {
       id: 4,
       nome: 'CEON 2026',
-      data: '2026-08-05',
-      descricao: 'Competição nacional de Empresas Juniores. A Seeds conquistou o 1º lugar!',
-      local: 'São Paulo — SP',
+      data: null,
+      descricao: 'A Seeds conquistou o primeiro lugar na competição.',
+      local: null,
       tipo: 'passados',
     },
   ],
@@ -91,30 +89,32 @@ export async function getEventos(tipo = 'proximos') {
 
 /**
  * Envia formulário de interesse para a API.
+ * Suporta tanto JSON simples quanto FormData (com anexo de currículo).
  * Esta função NÃO tem fallback — precisa da API para gravar os dados.
  * Se falhar, lança um erro que o componente deve tratar.
  *
- * @param {Object} dados - Dados do formulário
- * @param {string} dados.nome - Nome completo
- * @param {string} dados.email - E-mail
- * @param {string} [dados.whatsapp] - WhatsApp (opcional)
- * @param {string} dados.curso - Curso selecionado
- * @param {string} [dados.mensagem] - Mensagem (opcional)
- * @param {boolean} dados.consentimento - Aceite LGPD
+ * @param {Object|FormData} dados - Dados do formulário ou FormData contendo currículo
  * @returns {Promise<Object>} Resposta da API
  * @throws {Error} Se a API não estiver disponível ou retornar erro
  */
 export async function enviarInteresse(dados) {
   if (!apiConfigurada()) {
-    throw new Error('API não configurada. Entre em contato pelo WhatsApp.');
+    throw new Error('As inscrições online abrem em breve.');
   }
 
   try {
-    const response = await fetch(`${API_URL}/api/interesses`, {
+    const isFormData = typeof FormData !== 'undefined' && dados instanceof FormData;
+    const fetchOptions = {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dados),
-    });
+      body: isFormData ? dados : JSON.stringify(dados),
+    };
+
+    // No FormData o próprio browser define o Content-Type com boundary
+    if (!isFormData) {
+      fetchOptions.headers = { 'Content-Type': 'application/json' };
+    }
+
+    const response = await fetch(`${API_URL}/api/interesses`, fetchOptions);
 
     if (!response.ok) {
       const erro = await response.json().catch(() => ({}));

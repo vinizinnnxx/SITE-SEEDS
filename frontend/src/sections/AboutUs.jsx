@@ -1,13 +1,10 @@
 /**
- * AboutUs — Seção "Quem somos" da Seeds Tecnologia.
- *
- * Apresenta a EJ, os quatro cursos e o vínculo com o Oxygeni Hub.
+ * AboutUs — Seção Quem Somos (fundo roxo escuro em degradê, igual ao Portfólio — estilos em style.css, seção #quem-somos)
+ * Apresentação institucional da EJ e foto da equipe
  */
 import React from 'react';
-import ScrollReveal from '../components/ScrollReveal';
 import SmartImage from '../components/SmartImage';
 
-/** Os quatro cursos atendidos pela Seeds */
 const CURSOS = [
   'Engenharia de Computação',
   'Engenharia de Software',
@@ -17,73 +14,69 @@ const CURSOS = [
 
 export default function AboutUs() {
   return (
-    <section id="quem-somos" className="py-20 md:py-28 bg-seeds-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Título da seção */}
-        <ScrollReveal>
-          <div className="mb-12 md:mb-16">
-            <h2 className="font-fontSatoshi font-bold text-3xl md:text-4xl lg:text-5xl text-white">
-              Quem <span className="text-seeds-orange">somos</span>
-            </h2>
-            <div className="w-16 h-1 bg-seeds-orange mt-4 rounded-full" />
+    <section className="section-team-slide slide-dark" id="quem-somos">
+      <div className="container team-unified-container">
+        <header className="team-unified-header">
+          <div className="section-index-tag">
+            <span className="section-num">01</span>
+            <span className="section-category">Quem Somos</span>
           </div>
-        </ScrollReveal>
+          <h2 className="section-title">
+            A software house do Oxygeni Hub na Universidade Ceuma.
+          </h2>
+          <p className="section-lead">
+            A Seeds Tecnologia é a Empresa Júnior formada por estudantes dos 4 cursos de computação e tecnologia da Universidade Ceuma, entregando soluções reais com responsabilidade profissional.
+          </p>
+        </header>
 
-        {/* Layout: texto + foto */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Coluna de texto */}
-          <div className="space-y-6">
-            <ScrollReveal delay={100}>
-              <p className="font-fontSwitzer text-gray-300 text-lg leading-relaxed">
-                A <strong className="text-white">Seeds Tecnologia</strong> é a Empresa Júnior
-                dos cursos de Engenharia de Computação, Engenharia de Software, Análise e
-                Desenvolvimento de Sistemas e Sistemas de Informação da{' '}
-                <strong className="text-white">Universidade Ceuma</strong>.
+        <div className="row align-items-center g-5">
+          <div className="col-lg-6">
+            <div className="pe-lg-4" style={{ color: 'var(--light-text)' }}>
+              <p style={{ fontSize: '1.05rem', lineHeight: 1.7, marginBottom: '1.25rem', opacity: 0.9 }}>
+                Acreditamos que cada projeto é uma semente: com o cultivo certo, ele se torna algo que transforma negócios e impulsiona carreiras.
               </p>
-            </ScrollReveal>
-
-            <ScrollReveal delay={200}>
-              <p className="font-fontSwitzer text-gray-300 text-lg leading-relaxed">
-                Somos a <strong className="text-white">software house do Oxygeni Hub</strong>,
-                o hub de inovação da Ceuma, transformando ideias em soluções tecnológicas reais.
-                Nossos membros são estudantes que desenvolvem projetos com responsabilidade
-                profissional, ganhando experiência prática no mercado de tecnologia.
+              <p style={{ fontSize: '0.95rem', lineHeight: 1.6, color: 'var(--light-text-muted)', marginBottom: '1.75rem' }}>
+                Desenvolvemos produtos digitais, integrações e automações de ponta a ponta, conectando o conhecimento universitário às demandas reais do mercado corporativo.
               </p>
-            </ScrollReveal>
 
-            <ScrollReveal delay={300}>
-              <p className="font-fontSwitzer text-gray-400 text-lg leading-relaxed italic">
-                "Acreditamos que cada projeto é uma semente: com o cultivo certo, ele se torna
-                algo que transforma negócios e carreiras."
-              </p>
-            </ScrollReveal>
-
-            {/* Badges dos cursos */}
-            <ScrollReveal delay={400}>
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="d-flex flex-wrap gap-2 pt-2">
                 {CURSOS.map((curso) => (
                   <span
                     key={curso}
-                    className="bg-seeds-green/20 border border-seeds-green/30 text-gray-300 text-sm px-3 py-1.5 rounded-full font-fontSwitzer"
+                    style={{
+                      border: '1px solid var(--light-border)',
+                      padding: '0.4rem 0.85rem',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      borderRadius: '2px',
+                      backgroundColor: 'var(--light-surface)',
+                      color: 'var(--light-text)',
+                    }}
                   >
                     {curso}
                   </span>
                 ))}
               </div>
-            </ScrollReveal>
+            </div>
           </div>
 
-          {/* Coluna da foto */}
-          <ScrollReveal delay={200}>
-            <SmartImage
-              slotId="equipe-completa"
-              className="w-full h-auto rounded-2xl object-cover shadow-2xl"
-              containerClassName="rounded-2xl shadow-2xl"
-            />
-          </ScrollReveal>
+          <div className="col-lg-6">
+            <div
+              style={{
+                boxShadow: '0 12px 36px rgba(0,0,0,0.35)',
+                overflow: 'hidden',
+                border: '1px solid var(--light-border)',
+              }}
+            >
+              <SmartImage
+                slotId="equipe-completa"
+                className="w-100 h-auto"
+                containerClassName="w-100"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-

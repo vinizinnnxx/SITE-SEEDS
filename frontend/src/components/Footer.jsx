@@ -1,155 +1,164 @@
 /**
- * Footer — Rodapé do site da Seeds Tecnologia.
- *
- * Contém links de navegação, informações de contato,
- * redes sociais e copyright.
+ * Footer — Estilo Davide Cattaneo / Seeds Tecnologia:
+ * Contém o Marquee infinito ("TRANSFORMANDO CÓDIGO EM IMPACTO REAL ✦ SEEDS ENGENHARIA & TECNOLOGIA..."),
+ * grid editorial em 3 colunas (Marca/Ceuma/Oxygeni, Contato/Sede, Redes Sociais) e barra inferior com copyright.
  */
-import React from 'react';
-import { SeedLogo } from '../assets/SeedLogo';
+import React, { useEffect, useRef } from 'react';
+import logoHorizontal from '../assets/logoHorizontal.png';
 import contacts from '../config/contacts';
 
-/** Links de navegação do rodapé */
-const NAV_LINKS = [
-  { label: 'Início', id: 'inicio' },
-  { label: 'Quem somos', id: 'quem-somos' },
-  { label: 'O que fazemos', id: 'o-que-fazemos' },
-  { label: 'Portfólio', id: 'portfolio' },
-  { label: 'Diretoria', id: 'diretoria' },
-  { label: 'Eventos', id: 'eventos' },
-  { label: 'Faça parte', id: 'faca-parte' },
-];
-
-/** Rola suavemente até a seção */
-const scrollParaSecao = (id) => {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
-};
-
 export default function Footer() {
+  const marqueeTrackRef = useRef(null);
+
+  useEffect(() => {
+    // Loop do Marquee com GSAP se disponível
+    if (window.gsap && marqueeTrackRef.current) {
+      const anim = window.gsap.to(marqueeTrackRef.current, {
+        xPercent: -50,
+        ease: 'none',
+        duration: 22,
+        repeat: -1,
+      });
+
+      const strip = marqueeTrackRef.current.parentElement;
+      const onEnter = () => anim.timeScale(0.4);
+      const onLeave = () => anim.timeScale(1.0);
+
+      strip?.addEventListener('mouseenter', onEnter);
+      strip?.addEventListener('mouseleave', onLeave);
+
+      return () => {
+        anim.kill();
+        strip?.removeEventListener('mouseenter', onEnter);
+        strip?.removeEventListener('mouseleave', onLeave);
+      };
+    }
+  }, []);
+
   return (
-    <footer className="bg-[#0f1920] border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Coluna 1: Logo e frase da marca */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <SeedLogo width={32} height={32} />
-              <span className="font-fontSatoshi font-bold text-lg text-white">
-                Seeds Tecnologia
-              </span>
-            </div>
-            <p className="text-gray-400 text-sm leading-relaxed font-fontSwitzer">
-              Onde você planta o seu futuro tecnológico.
+    <footer className="site-footer slide-dark" id="footer">
+      {/* Marquee Banner em Loop Contínuo Estilo Davide Cattaneo */}
+      <div className="footer-marquee-strip js-footer-marquee" aria-label="SEEDS Manifesto em Loop">
+        <div className="marquee-track" ref={marqueeTrackRef}>
+          <div className="marquee-item">
+            <span className="marquee-text">TRANSFORMANDO CÓDIGO EM IMPACTO REAL</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">SEEDS TECNOLOGIA</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">UNIVERSIDADE CEUMA &amp; OXYGENI HUB</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">ONDE VOCÊ PLANTA O SEU FUTURO TECNOLÓGICO</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">SOLUÇÕES DIGITAIS DE ALTA PERFORMANCE</span>
+            <span className="marquee-symbol">✦</span>
+          </div>
+          <div className="marquee-item" aria-hidden="true">
+            <span className="marquee-text">TRANSFORMANDO CÓDIGO EM IMPACTO REAL</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">SEEDS TECNOLOGIA</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">UNIVERSIDADE CEUMA &amp; OXYGENI HUB</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">ONDE VOCÊ PLANTA O SEU FUTURO TECNOLÓGICO</span>
+            <span className="marquee-symbol">✦</span>
+            <span className="marquee-text">SOLUÇÕES DIGITAIS DE ALTA PERFORMANCE</span>
+            <span className="marquee-symbol">✦</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="container">
+        {/* Grid principal do rodapé */}
+        <div className="footer-body">
+          {/* Coluna 1: Marca + Tagline + Badge EJ */}
+          <div className="footer-col-brand">
+            <a href="#hero" className="brand-logo footer-logo inline-block" aria-label="SEEDS Início">
+              <img
+                src={logoHorizontal}
+                alt="Seeds Tecnologia"
+                className="h-8 w-auto mb-1"
+              />
+            </a>
+            <p className="footer-tagline">
+              Empresa Júnior dos cursos de Engenharia de Computação, Engenharia de Software, ADS e Sistemas de Informação da Universidade Ceuma e software house do Oxygeni Hub.
             </p>
-            <p className="text-gray-500 text-xs mt-3">
-              Empresa Júnior dos cursos de tecnologia da Universidade Ceuma. Software house do Oxygeni Hub.
-            </p>
+            <span className="footer-ej-badge self-start">
+              ✦ Onde você planta o seu futuro tecnológico
+            </span>
           </div>
 
-          {/* Coluna 2: Navegação */}
+          {/* Coluna 2: Contato & Localização */}
           <div>
-            <h3 className="font-fontSatoshi font-semibold text-white mb-4">
-              Navegação
-            </h3>
-            <ul className="space-y-2">
-              {NAV_LINKS.map(({ label, id }) => (
-                <li key={id}>
-                  <button
-                    onClick={() => scrollParaSecao(id)}
-                    className="text-gray-400 hover:text-seeds-orange text-sm transition-colors"
-                  >
-                    {label}
-                  </button>
+            <p className="footer-col-title">Contato &amp; Sede</p>
+            <ul className="footer-info-list">
+              {/* E-mail e WhatsApp só aparecem quando configurados no .env */}
+              {contacts.email && (
+                <li className="footer-info-item">
+                  <a href={`mailto:${contacts.email}`} className="hover:text-white transition-colors">
+                    {contacts.email}
+                  </a>
                 </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Coluna 3: Contato */}
-          <div>
-            <h3 className="font-fontSatoshi font-semibold text-white mb-4">
-              Contato
-            </h3>
-            <ul className="space-y-3">
-              {/* WhatsApp */}
-              <li>
+              )}
+              {contacts.whatsappDisponivel && (
+                <li className="footer-info-item">
+                  <a
+                    href={contacts.whatsappUrl('Olá! Gostaria de falar com a Seeds Tecnologia.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    WhatsApp: {contacts.whatsappExibicao}
+                  </a>
+                </li>
+              )}
+              <li className="footer-info-item">
+                Universidade Ceuma<br />
+                Oxygeni Hub de Inovação &amp; Tecnologia<br />
+                Campus Renascença — São Luís, MA<br />
                 <a
-                  href={contacts.whatsappUrl('Olá! Vim pelo site da Seeds.')}
+                  href="https://maps.app.goo.gl/9YmLkrDju7p689vD9?g_st=iw"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-gray-400 hover:text-seeds-orange text-sm transition-colors"
+                  className="hover:text-seeds-orange text-xs underline transition-colors inline-block mt-0.5"
                 >
-                  {/* Ícone WhatsApp */}
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                  </svg>
-                  WhatsApp
-                </a>
-              </li>
-              {/* E-mail */}
-              <li>
-                <a
-                  href={`mailto:${contacts.email}`}
-                  className="flex items-center gap-2 text-gray-400 hover:text-seeds-orange text-sm transition-colors"
-                >
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="M22 4L12 13L2 4" />
-                  </svg>
-                  {contacts.email}
-                </a>
-              </li>
-              {/* Instagram */}
-              <li>
-                <a
-                  href={contacts.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-gray-400 hover:text-seeds-orange text-sm transition-colors"
-                >
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                  </svg>
-                  {contacts.instagram}
+                  Ver no Google Maps ↗
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Coluna 4: Legal */}
+          {/* Coluna 3: Redes Sociais */}
           <div>
-            <h3 className="font-fontSatoshi font-semibold text-white mb-4">
-              Legal
-            </h3>
-            <ul className="space-y-2">
-              <li>
-                {/* TODO: Adicionar página de política de privacidade */}
-                <a href="#" className="text-gray-400 hover:text-seeds-orange text-sm transition-colors">
-                  Política de Privacidade
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://brasiljunior.org.br"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-seeds-orange text-sm transition-colors"
-                >
-                  Movimento Empresa Júnior
-                </a>
-              </li>
-            </ul>
+            <p className="footer-col-title">Redes &amp; Canais</p>
+            <div className="footer-social-links">
+              <a
+                href={contacts.instagramUrl}
+                className="footer-social-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram SEEDS"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+                </svg>
+                {contacts.instagram}
+              </a>
+              {/* TODO: adicionar LinkedIn/GitHub da Seeds quando existirem os perfis oficiais */}
+            </div>
           </div>
         </div>
 
-        {/* Linha divisória e copyright */}
-        <div className="border-t border-white/10 mt-10 pt-6 text-center">
-          <p className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} Seeds Tecnologia — Empresa Júnior, Universidade Ceuma.
-          </p>
+        {/* Barra inferior */}
+        <div className="footer-bottom-bar">
+          <span className="footer-copy">
+            © {new Date().getFullYear()} SEEDS Tecnologia — Empresa Júnior dos Cursos de TI da Universidade Ceuma. Todos os direitos reservados.
+          </span>
+          {/* TODO: mostrar o CNPJ real da Seeds aqui quando for confirmado */}
+          <span className="footer-credits">Software House do Oxygeni Hub</span>
         </div>
       </div>
     </footer>
   );
 }
-

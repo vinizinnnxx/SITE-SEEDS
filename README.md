@@ -32,7 +32,8 @@ cp .env.example .env
 
 # 3. (Opcional) Edite o .env com os valores reais
 #    - VITE_API_URL: URL do backend (deixe vazio para dados simulados)
-#    - VITE_WHATSAPP_NUMBER: WhatsApp da Beatriz
+#    - VITE_WHATSAPP_NUMBER: WhatsApp comercial (5598912345678, só dígitos). Vazio = botões usam o Instagram
+#    - VITE_CONTACT_EMAIL: e-mail oficial (vazio = não aparece no site)
 #    - VITE_SHOW_IMAGE_SLOTS: true para ver rótulos nas imagens provisórias
 
 # 4. Rode o servidor de desenvolvimento
@@ -74,6 +75,15 @@ docker compose up -d
 | Faça parte | Dinâmico | Formulário de interesse |
 | Contato | Estático | Canais de comunicação |
 | Chatbot | Dinâmico | Assistente baseado em regras |
+
+## ✅ Pendências antes de divulgar o site
+
+- Preencher `VITE_WHATSAPP_NUMBER` e `VITE_CONTACT_EMAIL` no `frontend/.env` e rodar o build de novo.
+- Trocar os nomes provisórios da diretoria em `src/sections/Board.jsx`.
+- Preencher data e local dos eventos reais em `src/services/api.js` (e apagar o evento de exemplo).
+- Confirmar o que a Seeds fez na Incode (`src/sections/Portfolio.jsx`).
+- Trocar o endereço da imagem de prévia (`og:image` no `index.html`) pelo endereço completo do domínio.
+- Colocar o CNPJ e os perfis oficiais de LinkedIn/GitHub no rodapé (ver TODOs em `Footer.jsx`).
 
 ## 🖼️ Imagens
 

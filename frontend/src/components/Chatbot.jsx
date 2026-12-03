@@ -1,60 +1,45 @@
 /**
- * Chatbot — Assistente virtual baseado em regras da Seeds Tecnologia.
- *
- * Chatbot simples que funciona com botões de opção (sem IA externa).
- * Demonstra na prática o serviço de automação da Seeds.
- * NÃO usa chaves de API nem serviços externos de IA.
+ * Chatbot — Assistente Virtual da Seeds Tecnologia
+ * Interface flutuante sem IA externa (baseada em regras).
+ * Cores e tipografia ajustadas para alto contraste e legibilidade.
  */
 import React, { useState, useRef, useEffect } from 'react';
 import contacts from '../config/contacts';
+import { rolarPara } from '../utils/rolar';
 import { getEventos } from '../services/api';
 
-/**
- * Componente principal do chatbot.
- * Exibe um botão flutuante no canto inferior direito que abre um painel de chat.
- */
 export default function Chatbot() {
-  // Controla se o painel está aberto
   const [aberto, setAberto] = useState(false);
-  // Histórico de mensagens no chat
   const [mensagens, setMensagens] = useState([
     {
       tipo: 'bot',
-      texto: 'Olá! 👋 Sou o assistente virtual da Seeds. Como posso ajudar?',
+      texto: 'Olá! 👋 Sou o assistente da Seeds Tecnologia.\nComo posso ajudar você hoje?',
     },
   ]);
-  // Controla se estamos mostrando as opções
   const [mostrarOpcoes, setMostrarOpcoes] = useState(true);
-  // Controla carregamento
   const [carregando, setCarregando] = useState(false);
 
-  // Referência para scroll automático
   const mensagensRef = useRef(null);
 
-  // Scroll automático para a última mensagem
   useEffect(() => {
     if (mensagensRef.current) {
       mensagensRef.current.scrollTop = mensagensRef.current.scrollHeight;
     }
-  }, [mensagens, mostrarOpcoes]);
+  }, [mensagens, mostrarOpcoes, carregando]);
 
-  /** Opções do chatbot */
   const opcoes = [
-    { id: 'servicos', texto: '💼 O que a Seeds faz?' },
-    { id: 'orcamento', texto: '💰 Quero um orçamento' },
+    { id: 'servicos', texto: '🚀 O que a Seeds faz?' },
+    { id: 'orcamento', texto: '💼 Quero um orçamento' },
     { id: 'entrar', texto: '🎓 Quero entrar na EJ' },
     { id: 'eventos', texto: '📅 Próximos eventos' },
   ];
 
-  /** Processa a opção selecionada pelo usuário */
   const handleOpcao = async (opcao) => {
-    // Adiciona a mensagem do usuário
     setMensagens((prev) => [...prev, { tipo: 'usuario', texto: opcao.texto }]);
     setMostrarOpcoes(false);
     setCarregando(true);
 
-    // Pequeno delay para parecer natural
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 450));
 
     switch (opcao.id) {
       case 'servicos':
@@ -62,7 +47,8 @@ export default function Chatbot() {
           ...prev,
           {
             tipo: 'bot',
-            texto: 'A Seeds trabalha em três frentes principais:\n\n🤖 Automações — Chatbots, integrações e fluxos automatizados.\n\n💻 Sites e Sistemas — Sites institucionais, landing pages e sistemas web sob medida.\n\n🎉 Eventos — Workshops, hackathons e eventos de tecnologia.\n\nComo mais posso ajudar?',
+            texto:
+              'Atuamos em 3 frentes principais:\n\n⚡ Automações & Integrações com n8n\n🌐 Sites Institucionais & Sistemas Web\n🎪 Hackathons & Eventos de Tecnologia\n\nPodemos criar um projeto personalizado para o seu objetivo!',
           },
         ]);
         setCarregando(false);
@@ -74,11 +60,11 @@ export default function Chatbot() {
           ...prev,
           {
             tipo: 'bot',
-            texto: 'Ótimo! Vou te conectar com a Beatriz no WhatsApp para conversarmos sobre seu projeto! 🚀',
+            texto: `Perfeito! Vamos conectar você com a equipe da Seeds pelo ${contacts.canal} para alinhar escopo, prazos e valores:`,
             acao: {
               tipo: 'link',
-              url: contacts.whatsappUrl('Olá! Vim pelo chatbot do site da Seeds e gostaria de um orçamento.'),
-              label: '📱 Abrir WhatsApp',
+              url: contacts.whatsappUrl('Olá! Vim pelo assistente do site da Seeds e gostaria de um orçamento.'),
+              label: `Abrir ${contacts.canal} 💬`,
             },
           },
         ]);
@@ -91,11 +77,11 @@ export default function Chatbot() {
           ...prev,
           {
             tipo: 'bot',
-            texto: 'Que legal que você quer fazer parte! 🎉 Preencha nosso formulário de interesse e entraremos em contato!',
+            texto: `Excelente escolha! 🌟 A Seeds é formada por estudantes de TI da Universidade Ceuma. Fale com a nossa equipe pelo ${contacts.canal} para saber mais:`,
             acao: {
-              tipo: 'scroll',
-              destino: 'faca-parte',
-              label: '📝 Ir para formulário',
+              tipo: 'link',
+              url: contacts.whatsappUrl('Olá! Tenho interesse em saber como fazer parte da Seeds Tecnologia.'),
+              label: `Falar no ${contacts.canal} 💬`,
             },
           },
         ]);
@@ -105,20 +91,20 @@ export default function Chatbot() {
 
       case 'eventos':
         try {
-          const eventos = await getEventos('proximos');
+          const eventos = (await getEventos('proximos')).filter((e) => !e.exemplo);
           if (eventos && eventos.length > 0) {
-            const listaEventos = eventos
-              .map((e) => `📌 ${e.nome} — ${new Date(e.data).toLocaleDateString('pt-BR')}${e.local ? ` (${e.local})` : ''}`)
+            const lista = eventos
+              .map((e) => `• ${e.nome}${e.data ? ` (${new Date(e.data + 'T00:00:00').toLocaleDateString('pt-BR')})` : ''}`)
               .join('\n');
             setMensagens((prev) => [
               ...prev,
               {
                 tipo: 'bot',
-                texto: `Aqui estão os próximos eventos:\n\n${listaEventos}\n\nPara mais detalhes, confira a seção de eventos do site!`,
+                texto: `Próximos eventos na agenda:\n\n${lista}\n\nConfira todos os detalhes na seção de eventos!`,
                 acao: {
                   tipo: 'scroll',
                   destino: 'eventos',
-                  label: '📅 Ver todos os eventos',
+                  label: 'Ver agenda no site 📅',
                 },
               },
             ]);
@@ -127,11 +113,11 @@ export default function Chatbot() {
               ...prev,
               {
                 tipo: 'bot',
-                texto: 'No momento não temos eventos próximos agendados. Fique de olho no nosso Instagram para novidades! 👀',
+                texto: 'Não há novos eventos marcados nesta semana. Confira as novidades em nosso Instagram!',
                 acao: {
                   tipo: 'link',
                   url: contacts.instagramUrl,
-                  label: '📸 Ver Instagram',
+                  label: 'Acessar @seedstecnologia 📸',
                 },
               },
             ]);
@@ -141,11 +127,11 @@ export default function Chatbot() {
             ...prev,
             {
               tipo: 'bot',
-              texto: 'Não consegui carregar os eventos agora. Confira nosso Instagram @seedstecnologia ou fale conosco pelo WhatsApp!',
+              texto: `Não consegui acessar a agenda no momento, mas você pode falar com a gente pelo ${contacts.canal}!`,
               acao: {
                 tipo: 'link',
-                url: contacts.whatsappUrl('Olá! Gostaria de saber sobre os próximos eventos da Seeds.'),
-                label: '📱 Falar no WhatsApp',
+                url: contacts.whatsappUrl('Olá! Gostaria de saber dos próximos eventos da Seeds.'),
+                label: `Falar no ${contacts.canal}`,
               },
             },
           ]);
@@ -160,14 +146,11 @@ export default function Chatbot() {
     }
   };
 
-  /** Executa a ação de um botão de mensagem */
   const handleAcao = (acao) => {
     if (acao.tipo === 'link') {
       window.open(acao.url, '_blank', 'noopener,noreferrer');
     } else if (acao.tipo === 'scroll') {
-      const el = document.getElementById(acao.destino);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+      if (rolarPara(acao.destino)) {
         setAberto(false);
       }
     }
@@ -175,54 +158,55 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* Botão flutuante para abrir o chatbot */}
+      {/* Botão Flutuante */}
       <button
         onClick={() => setAberto(!aberto)}
-        className={`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-seeds-orange hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center ${
-          aberto ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
+        className={`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-seeds-orange hover:bg-orange-600 text-white shadow-[0_0_25px_rgba(255,91,4,0.4)] hover:scale-105 transition-all duration-300 flex items-center justify-center border-none cursor-pointer ${
+          aberto ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
         }`}
         aria-label="Abrir assistente virtual"
       >
-        {/* Ícone de chat */}
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
+        <span className="text-2xl">🌱</span>
       </button>
 
-      {/* Painel do chatbot */}
+      {/* Janela do Chatbot */}
       <div
-        className={`fixed bottom-6 right-6 z-50 w-[350px] max-h-[500px] bg-seeds-dark border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right ${
+        className={`fixed bottom-6 right-6 z-50 w-[90vw] sm:w-[380px] h-[520px] max-h-[85vh] bg-[#16232B] border border-white/10 rounded-3xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right ${
           aberto
-            ? 'scale-100 opacity-100 pointer-events-auto'
-            : 'scale-0 opacity-0 pointer-events-none'
+            ? 'scale-100 opacity-100 pointer-events-auto visible'
+            : 'scale-90 opacity-0 pointer-events-none invisible'
         }`}
         role="dialog"
-        aria-label="Assistente virtual da Seeds"
       >
-        {/* Cabeçalho */}
-        <div className="bg-seeds-green px-4 py-3 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-lg">🌱</span>
-            <span className="font-fontSatoshi font-semibold text-white text-sm">
-              Assistente Seeds
-            </span>
+        {/* Header do Chat */}
+        <div className="px-5 py-4 bg-gradient-to-r from-seeds-green/70 to-seeds-dark border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg">
+              🌱
+            </div>
+            <div>
+              <h4 className="font-fontSatoshi font-bold text-sm text-white leading-tight">
+                Assistente Seeds
+              </h4>
+              <p className="font-mono text-[10px] text-emerald-400 font-medium flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Online agora
+              </p>
+            </div>
           </div>
           <button
             onClick={() => setAberto(false)}
-            className="text-white/70 hover:text-white transition-colors p-1"
-            aria-label="Fechar assistente"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition-colors border-none cursor-pointer"
+            aria-label="Fechar chat"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            ✕
           </button>
         </div>
 
-        {/* Área de mensagens */}
+        {/* Mensagens */}
         <div
           ref={mensagensRef}
-          className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[200px] max-h-[350px]"
+          className="flex-1 overflow-y-auto p-4 space-y-3.5"
         >
           {mensagens.map((msg, i) => (
             <div
@@ -230,18 +214,17 @@ export default function Chatbot() {
               className={`flex ${msg.tipo === 'usuario' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] px-3 py-2 rounded-xl text-sm whitespace-pre-line ${
+                className={`max-w-[85%] px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line text-white ${
                   msg.tipo === 'usuario'
-                    ? 'bg-seeds-orange text-white rounded-br-sm'
-                    : 'bg-white/10 text-gray-200 rounded-bl-sm'
+                    ? 'bg-seeds-orange rounded-tr-none font-semibold shadow-md'
+                    : 'bg-[#121c22] rounded-tl-none border border-white/10 shadow-sm'
                 }`}
               >
                 {msg.texto}
-                {/* Botão de ação, se houver */}
                 {msg.acao && (
                   <button
                     onClick={() => handleAcao(msg.acao)}
-                    className="mt-2 block w-full text-center bg-seeds-orange/20 hover:bg-seeds-orange/30 text-seeds-orange font-medium text-xs py-2 rounded-lg transition-colors"
+                    className="mt-3 block w-full py-2.5 px-3 rounded-xl bg-seeds-orange hover:bg-orange-600 text-white text-xs font-bold transition-all text-center border-none shadow-md cursor-pointer"
                   >
                     {msg.acao.label}
                   </button>
@@ -250,34 +233,33 @@ export default function Chatbot() {
             </div>
           ))}
 
-          {/* Indicador de digitação */}
           {carregando && (
             <div className="flex justify-start">
-              <div className="bg-white/10 px-4 py-3 rounded-xl rounded-bl-sm flex gap-1">
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="bg-[#121c22] border border-white/10 px-4 py-3 rounded-2xl rounded-tl-none flex gap-1.5 items-center">
+                <span className="w-1.5 h-1.5 bg-seeds-orange rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 bg-seeds-orange rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 bg-seeds-orange rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           )}
-
-          {/* Botões de opção */}
-          {mostrarOpcoes && !carregando && (
-            <div className="flex flex-col gap-2 pt-1">
-              {opcoes.map((opcao) => (
-                <button
-                  key={opcao.id}
-                  onClick={() => handleOpcao(opcao)}
-                  className="w-full text-left px-3 py-2.5 bg-white/5 hover:bg-seeds-green/30 border border-white/10 hover:border-seeds-green rounded-xl text-sm text-gray-200 hover:text-white transition-all"
-                >
-                  {opcao.texto}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
+
+        {/* Botões de Ações Rápidas (Opções enviadas para o assistente) */}
+        {mostrarOpcoes && !carregando && (
+          <div className="p-3 bg-[#111c23] border-t border-white/10 grid grid-cols-2 gap-2">
+            {opcoes.map((op) => (
+              <button
+                key={op.id}
+                onClick={() => handleOpcao(op)}
+                className="text-left text-[11px] sm:text-xs font-semibold text-white bg-[#1b2b35] hover:bg-[#075056] hover:text-white border border-white/15 hover:border-seeds-orange/60 p-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98] cursor-pointer block truncate"
+                title={op.texto}
+              >
+                {op.texto}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
 }
-
